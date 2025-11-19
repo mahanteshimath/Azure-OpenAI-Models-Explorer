@@ -1,0 +1,939 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Azure OpenAI Models Comparison</title>
+    <style>
+        :root {
+            --color-white: rgba(255, 255, 255, 1);
+            --color-black: rgba(0, 0, 0, 1);
+            --color-cream-50: rgba(252, 252, 249, 1);
+            --color-cream-100: rgba(255, 255, 253, 1);
+            --color-gray-200: rgba(245, 245, 245, 1);
+            --color-gray-300: rgba(167, 169, 169, 1);
+            --color-slate-500: rgba(98, 108, 113, 1);
+            --color-brown-600: rgba(94, 82, 64, 1);
+            --color-charcoal-700: rgba(31, 33, 33, 1);
+            --color-charcoal-800: rgba(38, 40, 40, 1);
+            --color-slate-900: rgba(19, 52, 59, 1);
+            --color-teal-300: rgba(50, 184, 198, 1);
+            --color-teal-500: rgba(33, 128, 141, 1);
+            --color-teal-600: rgba(29, 116, 128, 1);
+            --color-teal-700: rgba(26, 104, 115, 1);
+            --color-brown-600-rgb: 94, 82, 64;
+            --color-teal-500-rgb: 33, 128, 141;
+            --color-slate-900-rgb: 19, 52, 59;
+            --color-background: var(--color-cream-50);
+            --color-surface: var(--color-cream-100);
+            --color-text: var(--color-slate-900);
+            --color-text-secondary: var(--color-slate-500);
+            --color-primary: var(--color-teal-500);
+            --color-primary-hover: var(--color-teal-600);
+            --color-border: rgba(var(--color-brown-600-rgb), 0.2);
+            --color-card-border: rgba(var(--color-brown-600-rgb), 0.12);
+            --radius-base: 8px;
+            --radius-lg: 12px;
+            --space-8: 8px;
+            --space-12: 12px;
+            --space-16: 16px;
+            --space-20: 20px;
+            --space-24: 24px;
+            --shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.04), 0 1px 2px rgba(0, 0, 0, 0.02);
+            --shadow-md: 0 4px 6px -1px rgba(0, 0, 0, 0.04), 0 2px 4px -1px rgba(0, 0, 0, 0.02);
+        }
+
+        @media (prefers-color-scheme: dark) {
+            :root {
+                --color-gray-400-rgb: 119, 124, 124;
+                --color-teal-300-rgb: 50, 184, 198;
+                --color-gray-300-rgb: 167, 169, 169;
+                --color-gray-200-rgb: 245, 245, 245;
+                --color-background: var(--color-charcoal-700);
+                --color-surface: var(--color-charcoal-800);
+                --color-text: var(--color-gray-200);
+                --color-text-secondary: rgba(var(--color-gray-300-rgb), 0.7);
+                --color-primary: var(--color-teal-300);
+                --color-border: rgba(var(--color-gray-400-rgb), 0.3);
+                --color-card-border: rgba(var(--color-gray-400-rgb), 0.15);
+            }
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: var(--color-background);
+            color: var(--color-text);
+            line-height: 1.6;
+            padding: var(--space-20);
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+
+        header {
+            text-align: center;
+            margin-bottom: var(--space-24);
+            padding: var(--space-24) 0;
+            border-bottom: 2px solid var(--color-border);
+        }
+
+        h1 {
+            font-size: 2.5rem;
+            margin-bottom: var(--space-12);
+            color: var(--color-text);
+        }
+
+        .subtitle {
+            color: var(--color-text-secondary);
+            font-size: 1.1rem;
+        }
+
+        .controls {
+            display: flex;
+            gap: var(--space-16);
+            margin-bottom: var(--space-24);
+            flex-wrap: wrap;
+            align-items: center;
+        }
+
+        .filter-group {
+            display: flex;
+            flex-direction: column;
+            gap: var(--space-8);
+        }
+
+        label {
+            font-size: 0.9rem;
+            font-weight: 500;
+            color: var(--color-text-secondary);
+        }
+
+        select, input {
+            padding: var(--space-8) var(--space-12);
+            border: 1px solid var(--color-border);
+            border-radius: var(--radius-base);
+            background: var(--color-surface);
+            color: var(--color-text);
+            font-size: 1rem;
+            min-width: 200px;
+        }
+
+        select:focus, input:focus {
+            outline: 2px solid var(--color-primary);
+            border-color: var(--color-primary);
+        }
+
+        .model-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(350px, 1fr));
+            gap: var(--space-20);
+            margin-bottom: var(--space-24);
+        }
+
+        .model-card {
+            background: var(--color-surface);
+            border: 1px solid var(--color-card-border);
+            border-radius: var(--radius-lg);
+            padding: var(--space-20);
+            box-shadow: var(--shadow-sm);
+            transition: all 0.3s ease;
+        }
+
+        .model-card:hover {
+            box-shadow: var(--shadow-md);
+            transform: translateY(-2px);
+        }
+
+        .model-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            margin-bottom: var(--space-16);
+        }
+
+        .model-name {
+            font-size: 1.4rem;
+            font-weight: 600;
+            color: var(--color-text);
+        }
+
+        .model-badge {
+            padding: 4px 10px;
+            border-radius: 20px;
+            font-size: 0.75rem;
+            font-weight: 500;
+            text-transform: uppercase;
+        }
+
+        .badge-reasoning { background: rgba(147, 51, 234, 0.2); color: #9333ea; }
+        .badge-multimodal { background: rgba(34, 197, 94, 0.2); color: #22c55e; }
+        .badge-generation { background: rgba(59, 130, 246, 0.2); color: #3b82f6; }
+        .badge-embedding { background: rgba(245, 158, 11, 0.2); color: #f59e0b; }
+        .badge-vision { background: rgba(236, 72, 153, 0.2); color: #ec4899; }
+        .badge-audio { background: rgba(6, 182, 212, 0.2); color: #06b6d4; }
+
+        .model-description {
+            color: var(--color-text-secondary);
+            margin-bottom: var(--space-16);
+            font-size: 0.95rem;
+            line-height: 1.5;
+        }
+
+        .model-specs {
+            display: flex;
+            flex-direction: column;
+            gap: var(--space-8);
+            margin-bottom: var(--space-16);
+        }
+
+        .spec-row {
+            display: flex;
+            justify-content: space-between;
+            padding: var(--space-8);
+            background: var(--color-background);
+            border-radius: var(--radius-base);
+        }
+
+        .spec-label {
+            font-weight: 500;
+            color: var(--color-text-secondary);
+            font-size: 0.9rem;
+        }
+
+        .spec-value {
+            font-weight: 600;
+            color: var(--color-text);
+            text-align: right;
+        }
+
+        .capabilities {
+            display: flex;
+            flex-wrap: wrap;
+            gap: var(--space-8);
+            margin-top: var(--space-12);
+        }
+
+        .capability-tag {
+            padding: 4px 8px;
+            background: rgba(var(--color-teal-500-rgb), 0.1);
+            border: 1px solid rgba(var(--color-teal-500-rgb), 0.3);
+            border-radius: var(--radius-base);
+            font-size: 0.85rem;
+            color: var(--color-primary);
+        }
+
+        .comparison-table {
+            overflow-x: auto;
+            margin-top: var(--space-24);
+            border-radius: var(--radius-lg);
+            box-shadow: var(--shadow-sm);
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            background: var(--color-surface);
+        }
+
+        th, td {
+            padding: var(--space-12) var(--space-16);
+            text-align: left;
+            border-bottom: 1px solid var(--color-border);
+        }
+
+        th {
+            background: var(--color-background);
+            font-weight: 600;
+            color: var(--color-text);
+            position: sticky;
+            top: 0;
+        }
+
+        tr:hover {
+            background: var(--color-background);
+        }
+
+        .stats {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: var(--space-16);
+            margin-bottom: var(--space-24);
+        }
+
+        .stat-card {
+            background: var(--color-surface);
+            padding: var(--space-20);
+            border-radius: var(--radius-lg);
+            border: 1px solid var(--color-card-border);
+            text-align: center;
+        }
+
+        .stat-number {
+            font-size: 2.5rem;
+            font-weight: 700;
+            color: var(--color-primary);
+            margin-bottom: var(--space-8);
+        }
+
+        .stat-label {
+            color: var(--color-text-secondary);
+            font-size: 0.9rem;
+        }
+
+        .no-results {
+            text-align: center;
+            padding: var(--space-24);
+            color: var(--color-text-secondary);
+            font-size: 1.1rem;
+        }
+
+        @media (max-width: 768px) {
+            .model-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            h1 {
+                font-size: 1.8rem;
+            }
+            
+            .controls {
+                flex-direction: column;
+                align-items: stretch;
+            }
+            
+            select, input {
+                width: 100%;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>🤖 Azure OpenAI Models Explorer</h1>
+            <p class="subtitle">Comprehensive comparison of all OpenAI GPT models available in Microsoft Azure (November 2025)</p>
+        </header>
+
+        <div class="stats" id="stats">
+            <div class="stat-card">
+                <div class="stat-number" id="totalModels">0</div>
+                <div class="stat-label">Total Models</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-number" id="reasoningModels">0</div>
+                <div class="stat-label">Reasoning Models</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-number" id="multimodalModels">0</div>
+                <div class="stat-label">Multimodal Models</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-number" id="embeddingModels">0</div>
+                <div class="stat-label">Embedding Models</div>
+            </div>
+        </div>
+
+        <div class="controls">
+            <div class="filter-group">
+                <label for="categoryFilter">Filter by Category</label>
+                <select id="categoryFilter">
+                    <option value="all">All Categories</option>
+                    <option value="reasoning">Reasoning Models</option>
+                    <option value="generation">Text Generation</option>
+                    <option value="multimodal">Multimodal</option>
+                    <option value="embedding">Embeddings</option>
+                    <option value="vision">Vision</option>
+                    <option value="audio">Audio</option>
+                </select>
+            </div>
+            <div class="filter-group">
+                <label for="searchInput">Search Models</label>
+                <input type="text" id="searchInput" placeholder="Search by name or capability...">
+            </div>
+        </div>
+
+        <div class="model-grid" id="modelGrid"></div>
+
+        <h2 style="margin-top: 40px; margin-bottom: 20px;">📊 Detailed Comparison Table</h2>
+        
+        <div style="background: var(--color-surface); padding: var(--space-20); border-radius: var(--radius-lg); border: 1px solid var(--color-card-border); margin-bottom: var(--space-24);">
+            <h3 style="margin-bottom: var(--space-16); color: var(--color-text);">📚 Research References</h3>
+            <div style="display: flex; flex-direction: column; gap: var(--space-12);">
+                <div style="padding: var(--space-12); background: var(--color-background); border-radius: var(--radius-base); border-left: 3px solid var(--color-primary);">
+                    <strong style="color: var(--color-primary);">[1]</strong> 
+                    <a href="https://learn.microsoft.com/en-us/azure/ai-foundry/openai/whats-new" target="_blank" rel="noopener noreferrer" style="color: var(--color-text); text-decoration: none; margin-left: 8px;">
+                        Microsoft Learn - What's new in Azure OpenAI (November 2025)
+                    </a>
+                </div>
+                <div style="padding: var(--space-12); background: var(--color-background); border-radius: var(--radius-base); border-left: 3px solid var(--color-primary);">
+                    <strong style="color: var(--color-primary);">[2]</strong> 
+                    <a href="https://learn.microsoft.com/en-us/azure/ai-foundry/openai/how-to/reasoning" target="_blank" rel="noopener noreferrer" style="color: var(--color-text); text-decoration: none; margin-left: 8px;">
+                        Azure OpenAI Reasoning Models - GPT-5 series, o3-mini, o1 Documentation
+                    </a>
+                </div>
+                <div style="padding: var(--space-12); background: var(--color-background); border-radius: var(--radius-base); border-left: 3px solid var(--color-primary);">
+                    <strong style="color: var(--color-primary);">[3]</strong> 
+                    <a href="https://ai.azure.com/catalog/models/gpt-4o" target="_blank" rel="noopener noreferrer" style="color: var(--color-text); text-decoration: none; margin-left: 8px;">
+                        Azure AI Catalog - GPT-4o Model Specifications
+                    </a>
+                </div>
+                <div style="padding: var(--space-12); background: var(--color-background); border-radius: var(--radius-base); border-left: 3px solid var(--color-primary);">
+                    <strong style="color: var(--color-primary);">[4]</strong> 
+                    <a href="https://azure.microsoft.com/en-us/blog/gpt-5-in-azure-ai-foundry-the-future-of-ai-apps-and-agents-starts-here/" target="_blank" rel="noopener noreferrer" style="color: var(--color-text); text-decoration: none; margin-left: 8px;">
+                        Azure Blog - GPT-5 in Azure AI Foundry: The future of AI apps and agents
+                    </a>
+                </div>
+                <div style="padding: var(--space-12); background: var(--color-background); border-radius: var(--radius-base); border-left: 3px solid var(--color-primary);">
+                    <strong style="color: var(--color-primary);">[5]</strong> 
+                    <a href="https://ai.azure.com/catalog/models/o4-mini" target="_blank" rel="noopener noreferrer" style="color: var(--color-text); text-decoration: none; margin-left: 8px;">
+                        Azure AI Catalog - OpenAI o4-mini Model Details
+                    </a>
+                </div>
+                <div style="padding: var(--space-12); background: var(--color-background); border-radius: var(--radius-base); border-left: 3px solid var(--color-primary);">
+                    <strong style="color: var(--color-primary);">[6]</strong> 
+                    <a href="https://azure.microsoft.com/en-us/pricing/details/cognitive-services/openai-service/" target="_blank" rel="noopener noreferrer" style="color: var(--color-text); text-decoration: none; margin-left: 8px;">
+                        Azure OpenAI Service - Official Pricing
+                    </a>
+                </div>
+                <div style="padding: var(--space-12); background: var(--color-background); border-radius: var(--radius-base); border-left: 3px solid var(--color-primary);">
+                    <strong style="color: var(--color-primary);">[7]</strong> 
+                    <a href="https://learn.microsoft.com/en-us/azure/ai-foundry/openai/tutorials/embeddings" target="_blank" rel="noopener noreferrer" style="color: var(--color-text); text-decoration: none; margin-left: 8px;">
+                        Azure OpenAI Embeddings Tutorial - Text-embedding-3 Models
+                    </a>
+                </div>
+                <div style="padding: var(--space-12); background: var(--color-background); border-radius: var(--radius-base); border-left: 3px solid var(--color-primary);">
+                    <strong style="color: var(--color-primary);">[8]</strong> 
+                    <a href="https://techcommunity.microsoft.com/blog/azure-ai-foundry-blog/gpt-5-the-7-new-features-enabling-real-world-use-cases/4444839" target="_blank" rel="noopener noreferrer" style="color: var(--color-text); text-decoration: none; margin-left: 8px;">
+                        Microsoft Tech Community - GPT-5: The 7 new features enabling real world use cases
+                    </a>
+                </div>
+            </div>
+        </div>
+        
+        <div class="comparison-table">
+            <table id="comparisonTable">
+                <thead>
+                    <tr>
+                        <th>Model</th>
+                        <th>Category</th>
+                        <th>Context Window</th>
+                        <th>Max Output</th>
+                        <th>Pricing (Input)</th>
+                        <th>Pricing (Output)</th>
+                        <th>Key Features</th>
+                    </tr>
+                </thead>
+                <tbody id="tableBody"></tbody>
+            </table>
+        </div>
+    </div>
+
+    <script>
+        const models = [
+            {
+                name: "GPT-5",
+                category: "reasoning",
+                description: "Most powerful flagship model with deep reasoning capabilities for logic-heavy and multi-step tasks. Includes minimal reasoning settings, customs tool for raw text output, and multimodal inputs with full tool support.",
+                contextWindow: "272K tokens",
+                maxOutput: "100K tokens",
+                pricingInput: "$15.00/M tokens",
+                pricingOutput: "$60.00/M tokens",
+                capabilities: ["Advanced Reasoning", "Code Generation", "Multimodal", "Tool Calling", "Real-time Streaming", "Agentic Workflows"],
+                keyFeatures: "Frontier-level coding, logic-heavy tasks, multi-step reasoning, transparent auditable decisions",
+                availability: "Limited Access (Registration Required)"
+            },
+            {
+                name: "GPT-5 Mini",
+                category: "reasoning",
+                description: "Lightweight version of GPT-5 optimized for real-time experiences in apps and agents requiring reasoning and tool calling. Cost-sensitive applications with rich reasoning.",
+                contextWindow: "128K tokens",
+                maxOutput: "64K tokens",
+                pricingInput: "$3.00/M tokens",
+                pricingOutput: "$12.00/M tokens",
+                capabilities: ["Reasoning", "Tool Calling", "Real-time", "Cost Efficient"],
+                keyFeatures: "Real-time apps, cost-efficient reasoning, multi-turn conversations",
+                availability: "Limited Access"
+            },
+            {
+                name: "GPT-5 Nano",
+                category: "reasoning",
+                description: "Ultra-low-latency reasoning model focusing on speed with rich Q&A capabilities. New class of reasoning model optimized for rapid responses.",
+                contextWindow: "64K tokens",
+                maxOutput: "32K tokens",
+                pricingInput: "$1.50/M tokens",
+                pricingOutput: "$6.00/M tokens",
+                capabilities: ["Ultra-low Latency", "Speed Optimized", "Q&A", "Reasoning"],
+                keyFeatures: "Fastest reasoning model, quick responses, speed-critical applications",
+                availability: "Limited Access"
+            },
+            {
+                name: "GPT-5 Chat",
+                category: "multimodal",
+                description: "Enables natural, multimodal, multi-turn conversations that remain context-aware throughout agentic workflows. Built for conversational AI applications.",
+                contextWindow: "128K tokens",
+                maxOutput: "64K tokens",
+                pricingInput: "$5.00/M tokens",
+                pricingOutput: "$20.00/M tokens",
+                capabilities: ["Multimodal", "Multi-turn", "Context Aware", "Conversational AI"],
+                keyFeatures: "Natural dialogue, context retention, agentic workflows, multimodal conversations",
+                availability: "General Availability"
+            },
+            {
+                name: "GPT-5 Codex",
+                category: "reasoning",
+                description: "Specialized for complex agentic coding tasks with significant improvements to coding personality, front-end aesthetics, code quality, and interactivity. Designed for steerability and development workflows.",
+                contextWindow: "128K tokens",
+                maxOutput: "64K tokens",
+                pricingInput: "$8.00/M tokens",
+                pricingOutput: "$32.00/M tokens",
+                capabilities: ["Code Generation", "Front-end Development", "Steerability", "Interactivity", "Agentic Coding"],
+                keyFeatures: "Complex coding tasks, VS Code integration, GitHub integration, code migrations, refactoring",
+                availability: "Limited Access (Registration Required)"
+            },
+            {
+                name: "o3",
+                category: "reasoning",
+                description: "Latest reasoning model with enhanced vision analysis capabilities. Processes and analyzes visual data while maintaining advanced problem-solving in science, coding, and math.",
+                contextWindow: "200K tokens",
+                maxOutput: "100K tokens",
+                pricingInput: "$15.00/M tokens",
+                pricingOutput: "$60.00/M tokens",
+                capabilities: ["Advanced Reasoning", "Vision Analysis", "Problem Solving", "Reasoning Summary", "Multimodality"],
+                keyFeatures: "Enhanced reasoning transparency, visual data analysis, comprehensive text outputs, both Responses and Chat Completions API",
+                availability: "Limited Access (Model Application Required)"
+            },
+            {
+                name: "o4-mini",
+                category: "reasoning",
+                description: "Most efficient reasoning model in the o-series. First efficient reasoning model with full tools support including parallel tool calling. Well-suited for agentic solutions with vision capabilities.",
+                contextWindow: "200K tokens",
+                maxOutput: "100K tokens",
+                pricingInput: "$1.10/M tokens",
+                pricingOutput: "$4.40/M tokens",
+                capabilities: ["Reasoning", "Vision Input", "Parallel Tool Calling", "Reasoning Summary", "Cost Efficient"],
+                keyFeatures: "Agentic solutions, full tool support, vision analysis, quality and safety improvements",
+                availability: "General Availability"
+            },
+            {
+                name: "o3-mini",
+                category: "reasoning",
+                description: "Fast, cost-efficient reasoning model tailored for coding, math, and science use cases. Expanded context window of 200K tokens with structured outputs and function calling.",
+                contextWindow: "200K tokens",
+                maxOutput: "100K tokens",
+                pricingInput: "$1.10/M tokens",
+                pricingOutput: "$4.40/M tokens",
+                capabilities: ["Reasoning", "Coding", "Math", "Science", "Structured Outputs", "Function Calling"],
+                keyFeatures: "Speed-optimized reasoning, developer features, Batch API support",
+                availability: "General Availability"
+            },
+            {
+                name: "o1",
+                category: "reasoning",
+                description: "Enhanced reasoning model with multimodal capabilities (text and vision). Expanded 200K token context window with advanced problem-solving for complex tasks requiring deep analysis.",
+                contextWindow: "200K tokens",
+                maxOutput: "100K tokens",
+                pricingInput: "$15.00/M tokens",
+                pricingOutput: "$60.00/M tokens",
+                capabilities: ["Advanced Reasoning", "Multimodal", "Vision", "Contextual Understanding", "Developer Controls"],
+                keyFeatures: "Legal document analysis, RFP processing, contextual understanding, reasoning effort parameters",
+                availability: "General Availability"
+            },
+            {
+                name: "o1-mini",
+                category: "reasoning",
+                description: "Faster and more cost-efficient reasoning model ideal for coding tasks requiring speed and lower resource consumption. Strong performance on science, math, and coding benchmarks.",
+                contextWindow: "128K tokens",
+                maxOutput: "64K tokens",
+                pricingInput: "$3.00/M tokens",
+                pricingOutput: "$12.00/M tokens",
+                capabilities: ["Fast Reasoning", "Coding", "Cost Efficient", "Science", "Math"],
+                keyFeatures: "Speed-optimized, resource-efficient, coding-focused",
+                availability: "General Availability (Global Standard)"
+            },
+            {
+                name: "GPT-4.5 Preview",
+                category: "generation",
+                description: "Latest GPT model excelling at diverse text and image tasks with deep world knowledge and better understanding of user intent. Good for creative tasks and agentic planning.",
+                contextWindow: "128K tokens",
+                maxOutput: "32K tokens",
+                pricingInput: "$10.00/M tokens",
+                pricingOutput: "$30.00/M tokens",
+                capabilities: ["Text Generation", "Image Understanding", "Creative Tasks", "Agentic Planning", "World Knowledge"],
+                keyFeatures: "Creative excellence, improved intent understanding, October 2023 knowledge cutoff",
+                availability: "Preview"
+            },
+            {
+                name: "GPT-4.1",
+                category: "multimodal",
+                description: "Advanced multimodal model with computer-use capabilities via Responses API. Enhanced vision analysis and comprehensive analysis across text and visual inputs.",
+                contextWindow: "128K tokens",
+                maxOutput: "16K tokens",
+                pricingInput: "$8.00/M tokens",
+                pricingOutput: "$24.00/M tokens",
+                capabilities: ["Multimodal", "Computer Use", "Vision", "Text Generation", "Tool Integration"],
+                keyFeatures: "Computer-use-preview support, Responses API integration, enhanced analysis",
+                availability: "General Availability"
+            },
+            {
+                name: "GPT-4.1 Nano",
+                category: "generation",
+                description: "Compact version of GPT-4.1 optimized for speed and efficiency while maintaining strong capabilities for various text tasks.",
+                contextWindow: "64K tokens",
+                maxOutput: "16K tokens",
+                pricingInput: "$2.00/M tokens",
+                pricingOutput: "$6.00/M tokens",
+                capabilities: ["Text Generation", "Speed Optimized", "Cost Efficient"],
+                keyFeatures: "Lightweight, fast responses, cost-effective",
+                availability: "General Availability"
+            },
+            {
+                name: "GPT-4.1 Mini",
+                category: "generation",
+                description: "Smaller footprint GPT-4.1 model balancing performance and cost for applications requiring GPT-4 class capabilities with budget constraints.",
+                contextWindow: "128K tokens",
+                maxOutput: "16K tokens",
+                pricingInput: "$4.00/M tokens",
+                pricingOutput: "$12.00/M tokens",
+                capabilities: ["Text Generation", "Cost Efficient", "Balanced Performance"],
+                keyFeatures: "Mid-tier pricing, good performance-cost ratio",
+                availability: "General Availability"
+            },
+            {
+                name: "GPT-4o",
+                category: "multimodal",
+                description: "Multimodal flagship with parity to GPT-4 Turbo on text/reasoning/coding, setting new standards for multilingual, audio, and vision capabilities. 110 tokens/sec processing speed.",
+                contextWindow: "128K tokens",
+                maxOutput: "16K tokens",
+                pricingInput: "$5.00/M tokens",
+                pricingOutput: "$15.00/M tokens",
+                capabilities: ["Multimodal", "Audio", "Vision", "Text", "JSON Mode", "Parallel Function Calling", "Structured Outputs"],
+                keyFeatures: "Real-time audio, tone of voice, video processing, 3x faster than GPT-4 Turbo, enhanced multilingual",
+                availability: "General Availability"
+            },
+            {
+                name: "GPT-4o Mini",
+                category: "multimodal",
+                description: "Smallest, fastest generative AI model in OpenAI family. Compact yet outperforms GPT-3.5 Turbo with similar speed at ~60% of the cost. Lean and cost-effective multimodal model.",
+                contextWindow: "128K tokens",
+                maxOutput: "16K tokens",
+                pricingInput: "$0.15/M tokens",
+                pricingOutput: "$0.60/M tokens",
+                capabilities: ["Multimodal", "Ultra-fast", "Cost Efficient", "Vision", "Audio"],
+                keyFeatures: "Fastest model, exceptional value, beats GPT-3.5 Turbo performance",
+                availability: "General Availability"
+            },
+            {
+                name: "GPT-4 Turbo",
+                category: "generation",
+                description: "High-performance GPT-4 model with 128K context window, improved instruction following, JSON mode, reproducible outputs, and parallel function calling.",
+                contextWindow: "128K tokens",
+                maxOutput: "4K tokens",
+                pricingInput: "$10.00/M tokens",
+                pricingOutput: "$30.00/M tokens",
+                capabilities: ["Text Generation", "JSON Mode", "Parallel Functions", "Instruction Following", "Reproducible Outputs"],
+                keyFeatures: "Large context, consistent outputs, developer-friendly features",
+                availability: "General Availability"
+            },
+            {
+                name: "GPT-4 Turbo Vision",
+                category: "vision",
+                description: "Multimodal GPT-4 Turbo enabling analysis of image inputs alongside all GPT-4 Turbo capabilities. Massive 128K context window for advanced vision and text processing.",
+                contextWindow: "128K tokens",
+                maxOutput: "4K tokens",
+                pricingInput: "$10.00/M tokens",
+                pricingOutput: "$30.00/M tokens",
+                capabilities: ["Vision", "Text Generation", "Image Analysis", "Function Calling", "File Attachments"],
+                keyFeatures: "Image understanding, complex reasoning on visual data, combined vision-text tasks",
+                availability: "General Availability"
+            },
+            {
+                name: "GPT-4",
+                category: "generation",
+                description: "Original GPT-4 model understanding and generating natural language and code. Strong reasoning and problem-solving capabilities.",
+                contextWindow: "8K tokens",
+                maxOutput: "4K tokens",
+                pricingInput: "$30.00/M tokens",
+                pricingOutput: "$60.00/M tokens",
+                capabilities: ["Text Generation", "Code Generation", "Natural Language", "Reasoning"],
+                keyFeatures: "Foundational GPT-4, reliable performance, widely tested",
+                availability: "General Availability"
+            },
+            {
+                name: "GPT-4 32K",
+                category: "generation",
+                description: "Extended context version of GPT-4 with 32K token window for processing longer documents and conversations.",
+                contextWindow: "32K tokens",
+                maxOutput: "4K tokens",
+                pricingInput: "$60.00/M tokens",
+                pricingOutput: "$120.00/M tokens",
+                capabilities: ["Text Generation", "Extended Context", "Code Generation", "Long Documents"],
+                keyFeatures: "4x larger context than base GPT-4, long-form content processing",
+                availability: "General Availability"
+            },
+            {
+                name: "GPT-3.5 Turbo",
+                category: "generation",
+                description: "Fast, cost-effective model for straightforward tasks. Significantly cheaper than GPT-4 (20x lower cost) while maintaining good performance for many applications.",
+                contextWindow: "16K tokens",
+                maxOutput: "4K tokens",
+                pricingInput: "$0.50/M tokens",
+                pricingOutput: "$1.50/M tokens",
+                capabilities: ["Text Generation", "Chat", "Fast Response", "Cost Efficient"],
+                keyFeatures: "Best price-performance ratio, rapid responses, widely deployed",
+                availability: "General Availability"
+            },
+            {
+                name: "GPT-3.5 Turbo 16K",
+                category: "generation",
+                description: "Extended context version of GPT-3.5 Turbo with doubled context window for processing more information at budget-friendly pricing.",
+                contextWindow: "16K tokens",
+                maxOutput: "4K tokens",
+                pricingInput: "$1.00/M tokens",
+                pricingOutput: "$2.00/M tokens",
+                capabilities: ["Text Generation", "Extended Context", "Cost Efficient", "Fast"],
+                keyFeatures: "Larger context than base 3.5, economical pricing",
+                availability: "General Availability"
+            },
+            {
+                name: "Text-Embedding-3-Large",
+                category: "embedding",
+                description: "Latest and most capable embedding model from OpenAI with 3072 dimensions. Highest quality embeddings with improved performance on MIRACL and MTEB benchmarks.",
+                contextWindow: "8K tokens",
+                maxOutput: "N/A (Embeddings)",
+                pricingInput: "$0.13/M tokens",
+                pricingOutput: "N/A",
+                capabilities: ["Embeddings", "3072 Dimensions", "Multilingual", "High Quality", "RAG", "Semantic Search"],
+                keyFeatures: "Best embedding quality, multilingual capabilities, superior benchmark scores (64.6 MTEB)",
+                availability: "General Availability"
+            },
+            {
+                name: "Text-Embedding-3-Small",
+                category: "embedding",
+                description: "Cost-efficient embedding model balancing quality and price. Latest generation embedding with strong performance for semantic search and RAG applications.",
+                contextWindow: "8K tokens",
+                maxOutput: "N/A (Embeddings)",
+                pricingInput: "$0.02/M tokens",
+                pricingOutput: "N/A",
+                capabilities: ["Embeddings", "1536 Dimensions", "Multilingual", "Cost Efficient", "RAG", "Semantic Search"],
+                keyFeatures: "Excellent value, good performance, suitable for most embedding tasks",
+                availability: "General Availability"
+            },
+            {
+                name: "Text-Embedding-Ada-002",
+                category: "embedding",
+                description: "Previous generation embedding model (Ada v2) with reliable performance. Well-established model with proven track record for various embedding applications.",
+                contextWindow: "8K tokens",
+                maxOutput: "N/A (Embeddings)",
+                pricingInput: "$0.10/M tokens",
+                pricingOutput: "N/A",
+                capabilities: ["Embeddings", "1536 Dimensions", "Semantic Search", "RAG"],
+                keyFeatures: "Proven reliability, widely used, good baseline performance (54.9 MTEB)",
+                availability: "General Availability"
+            },
+            {
+                name: "GPT-Image-1",
+                category: "vision",
+                description: "Latest image generation model from Azure OpenAI with major improvements over DALL-E 3. Next-generation text-to-image with in-painting capabilities for polished visual assets.",
+                contextWindow: "N/A",
+                maxOutput: "N/A (Image)",
+                pricingInput: "Per image",
+                pricingOutput: "N/A",
+                capabilities: ["Image Generation", "Text-to-Image", "In-painting", "Professional Quality"],
+                keyFeatures: "Supersedes DALL-E 3, professional use cases, quality control, brand protection",
+                availability: "Preview (Limited Access)"
+            },
+            {
+                name: "GPT-Image-1-Mini",
+                category: "vision",
+                description: "Compact version of GPT-Image-1 optimized for speed and cost while maintaining strong image generation capabilities.",
+                contextWindow: "N/A",
+                maxOutput: "N/A (Image)",
+                pricingInput: "Per image (lower cost)",
+                pricingOutput: "N/A",
+                capabilities: ["Image Generation", "Text-to-Image", "Fast", "Cost Efficient"],
+                keyFeatures: "Faster generation, budget-friendly, good quality-speed balance",
+                availability: "General Availability"
+            },
+            {
+                name: "Sora",
+                category: "audio",
+                description: "Video generation model creating high-quality visual content from text prompts. Professional-grade video synthesis for production applications.",
+                contextWindow: "N/A",
+                maxOutput: "N/A (Video)",
+                pricingInput: "Per video",
+                pricingOutput: "N/A",
+                capabilities: ["Video Generation", "Text-to-Video", "High Quality", "Professional"],
+                keyFeatures: "Text prompt to video, professional use cases, organized asset management",
+                availability: "Preview"
+            },
+            {
+                name: "GPT-4o Audio",
+                category: "audio",
+                description: "Multimodal audio model with real-time capabilities. Enables high-fidelity, low-latency voice interactions for production-grade applications.",
+                contextWindow: "128K tokens",
+                maxOutput: "16K tokens",
+                pricingInput: "$5.00/M tokens",
+                pricingOutput: "$15.00/M tokens",
+                capabilities: ["Audio", "Real-time", "Voice Interaction", "Multimodal", "Low Latency"],
+                keyFeatures: "High-fidelity audio, low latency, natural turn-taking, stable APIs",
+                availability: "General Availability"
+            },
+            {
+                name: "GPT-Realtime",
+                category: "audio",
+                description: "Real-time audio processing model for live interactions. Advanced speech capabilities with emotionally expressive voices and customizable outputs.",
+                contextWindow: "N/A",
+                maxOutput: "N/A (Audio)",
+                pricingInput: "Usage-based",
+                pricingOutput: "N/A",
+                capabilities: ["Real-time Audio", "Speech-to-Text", "Text-to-Speech", "Expressive Voices", "Live Interaction"],
+                keyFeatures: "Live customer calls, real-time captioning, interactive voice agents, emotional expression",
+                availability: "General Availability"
+            },
+            {
+                name: "GPT-4o Transcribe Mini",
+                category: "audio",
+                description: "Efficient speech-to-text model with lower error rates and superior accuracy. Optimized for transcription workloads with cost-effective processing.",
+                contextWindow: "N/A",
+                maxOutput: "N/A (Text)",
+                pricingInput: "Per minute",
+                pricingOutput: "N/A",
+                capabilities: ["Speech-to-Text", "Transcription", "High Accuracy", "Cost Efficient"],
+                keyFeatures: "Low error rates, accurate transcription, efficient processing",
+                availability: "General Availability"
+            },
+            {
+                name: "Mini-TTS",
+                category: "audio",
+                description: "Compact text-to-speech model delivering advanced speech synthesis with emotionally expressive voices and customizable outputs at lower cost.",
+                contextWindow: "N/A",
+                maxOutput: "N/A (Audio)",
+                pricingInput: "Per character",
+                pricingOutput: "N/A",
+                capabilities: ["Text-to-Speech", "Expressive Voices", "Customizable", "Cost Efficient"],
+                keyFeatures: "Emotional expression, voice customization, efficient synthesis",
+                availability: "General Availability"
+            }
+        ];
+
+        let filteredModels = [...models];
+
+        function renderModels() {
+            const grid = document.getElementById('modelGrid');
+            grid.innerHTML = '';
+
+            if (filteredModels.length === 0) {
+                grid.innerHTML = '<div class="no-results">No models found matching your criteria.</div>';
+                return;
+            }
+
+            filteredModels.forEach(model => {
+                const card = document.createElement('div');
+                card.className = 'model-card';
+                
+                const badgeClass = `badge-${model.category}`;
+                
+                card.innerHTML = `
+                    <div class="model-header">
+                        <div class="model-name">${model.name}</div>
+                        <span class="model-badge ${badgeClass}">${model.category}</span>
+                    </div>
+                    <div class="model-description">${model.description}</div>
+                    <div class="model-specs">
+                        <div class="spec-row">
+                            <span class="spec-label">Context Window</span>
+                            <span class="spec-value">${model.contextWindow}</span>
+                        </div>
+                        <div class="spec-row">
+                            <span class="spec-label">Max Output</span>
+                            <span class="spec-value">${model.maxOutput}</span>
+                        </div>
+                        <div class="spec-row">
+                            <span class="spec-label">Input Pricing</span>
+                            <span class="spec-value">${model.pricingInput}</span>
+                        </div>
+                        <div class="spec-row">
+                            <span class="spec-label">Output Pricing</span>
+                            <span class="spec-value">${model.pricingOutput}</span>
+                        </div>
+                        <div class="spec-row">
+                            <span class="spec-label">Availability</span>
+                            <span class="spec-value">${model.availability}</span>
+                        </div>
+                    </div>
+                    <div class="capabilities">
+                        ${model.capabilities.map(cap => `<span class="capability-tag">${cap}</span>`).join('')}
+                    </div>
+                `;
+                
+                grid.appendChild(card);
+            });
+
+            renderTable();
+            updateStats();
+        }
+
+        function renderTable() {
+            const tbody = document.getElementById('tableBody');
+            tbody.innerHTML = '';
+
+            filteredModels.forEach(model => {
+                const row = document.createElement('tr');
+                row.innerHTML = `
+                    <td><strong>${model.name}</strong></td>
+                    <td><span class="model-badge badge-${model.category}">${model.category}</span></td>
+                    <td>${model.contextWindow}</td>
+                    <td>${model.maxOutput}</td>
+                    <td>${model.pricingInput}</td>
+                    <td>${model.pricingOutput}</td>
+                    <td style="font-size: 0.85rem;">${model.keyFeatures}</td>
+                `;
+                tbody.appendChild(row);
+            });
+        }
+
+        function updateStats() {
+            document.getElementById('totalModels').textContent = filteredModels.length;
+            document.getElementById('reasoningModels').textContent = 
+                filteredModels.filter(m => m.category === 'reasoning').length;
+            document.getElementById('multimodalModels').textContent = 
+                filteredModels.filter(m => m.category === 'multimodal').length;
+            document.getElementById('embeddingModels').textContent = 
+                filteredModels.filter(m => m.category === 'embedding').length;
+        }
+
+        function filterModels() {
+            const category = document.getElementById('categoryFilter').value;
+            const search = document.getElementById('searchInput').value.toLowerCase();
+
+            filteredModels = models.filter(model => {
+                const matchesCategory = category === 'all' || model.category === category;
+                const matchesSearch = search === '' || 
+                    model.name.toLowerCase().includes(search) ||
+                    model.description.toLowerCase().includes(search) ||
+                    model.capabilities.some(cap => cap.toLowerCase().includes(search)) ||
+                    model.keyFeatures.toLowerCase().includes(search);
+                
+                return matchesCategory && matchesSearch;
+            });
+
+            renderModels();
+        }
+
+        document.getElementById('categoryFilter').addEventListener('change', filterModels);
+        document.getElementById('searchInput').addEventListener('input', filterModels);
+
+        // Initial render
+        renderModels();
+    </script>
+</body>
+</html>
+
